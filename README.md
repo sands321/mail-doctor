@@ -1,0 +1,92 @@
+# mail-doctor
+
+Zero-dependency 12-point email deliverability & DNS health diagnostic CLI (MX, recursive RFC 7208 SPF `<=10` lookup counter, Top-25 concurrent DKIM probe, DMARC, MTA-STS, TLS-RPT, BIMI, CAA, Spamhaus-safe RBL) with copy-paste Cloudflare DNS fixes.
+
+No API keys. No accounts. No telemetry. Pure local DNS queries directly from your machine.
+
+- Interactive Web Checker (100% browser-local via DNS-over-HTTPS): [clydetools.com/tools/email-deliverability-test/](https://clydetools.com/tools/email-deliverability-test/)
+- License: MIT
+
+## Quick Start
+
+```bash
+# Run immediately directly from GitHub (no global install or npm registry needed)
+npx github:sands321/mail-doctor stripe.com --doh
+
+# Or once published on npm:
+# Diagnose any domain (or paste an email address / URL)
+npx mail-doctor stripe.com
+
+# Probe custom DKIM selectors on top of the built-in Top 25
+npx mail-doctor example.com --selector s2026,transactional
+
+# JSON output + CI gate (exit 1 on any failing check)
+npx mail-doctor example.com --json --strict
+
+# Use DNS-over-HTTPS (avoids UDP truncation on large TXT zones & Fake-IP VPN resolvers)
+npx mail-doctor stripe.com --doh
+
+# Skip Spamhaus ZEN IP check
+npx mail-doctor example.com --no-rbl
+```
+
+## Why mail-doctor?
+
+1. `Recursive SPF <= 10 lookup counter (RFC 7208)`: Most quick checkers only read the top-level TXT record. `mail-doctor` walks nested `include:` and `redirect=` chains (with cycle and depth guards) to catch hidden SPF PermErrors before your emails land in spam.
+2. `Zero Spamhaus false positives`: Public DNS resolvers (`1.1.1.1`, `8.8.8.8`) receive `127.255.255.252 / .254 / .255` refusal codes from `zen.spamhaus.org`. Many legacy tools mistakenly flag clean domains as blacklisted. `mail-doctor` explicitly distinguishes resolver refusal codes (`SKIP · 0 penalty`) from real `127.0.0.2–11` listings.
+3. `Concurrent Top-25 DKIM discovery`: Probes 25 popular selectors (`google`, `selector1`, `selector2`, `k1`, `resend`, `brevo1`, `mailgun`, `postmark`, `protonmail`, `cf2024-1`, etc.) plus custom `--selector` flags, detecting both active RSA/Ed25519 keys and revoked empty `p=` keys.
+4. `Copy-paste Cloudflare DNS fixes`: Automatically generates tailored `TXT` / `CAA` fix snippets matched to your detected mail provider (Google Workspace, Microsoft 365, Cloudflare Email Routing, Fastmail, Proton, Zoho, Amazon SES, etc.).
+
+## The 12 Diagnostic Checks (0–100 Score)
+
+| # | Check | Weight | What it verifies |
+| --- | --- | --- | --- |
+| 1 | `MX Records & Provider` | 10 | Valid MX records, Null MX (RFC 7505), provider detection |
+| 2 | `MX Host IP Resolution` | 6 | Top MX hosts resolve to public A/AAAA IPs (flags dangling/private IPs) |
+| 3 | `SPF Record Uniqueness` | 10 | Strictly one `v=spf1` TXT record (flags 0 or >1 PermError) |
+| 4 | `SPF Recursive Lookups (<=10)` | 14 | Full recursive `include`/`redirect`/`a`/`mx`/`exists`/`ptr` budget + loop guard |
+| 5 | `SPF Enforcement Policy` | 8 | Checks `-all` / `~all` vs weak `?all` or critical `+all` |
+| 6 | `DKIM Keys (Top-25 + Custom)` | 14 | Active public key presence, RSA bit-length estimate, revoked `p=` detection |
+| 7 | `DMARC Policy & Reporting` | 16 | Uniqueness, `p=reject`/`quarantine`/`none`, `pct`, and `rua=` reporting |
+| 8 | `MTA-STS Transport Security` | 4 | `_mta-sts` `v=STSv1; id=...` presence |
+| 9 | `SMTP TLS-RPT Reporting` | 3 | `_smtp._tls` `v=TLSRPTv1; rua=...` presence |
+| 10 | `BIMI Brand Indicator` | 3 | `default._bimi` `v=BIMI1; l=...` SVG logo & VMC presence |
+| 11 | `CAA Certificate Policy` | 4 | Domain CAA authorization records |
+| 12 | `Spamhaus ZEN RBL (Resolver-Safe)` | 8 | Checks public MX IPv4s while safely skipping `127.255.255.*` block codes |
+
+## Programmatic Usage
+
+```js
+import { runMailDoctor } from 'mail-doctor';
+
+const report = await runMailDoctor('example.com', {
+  selectors: ['custom2026'],
+  checkRbl: true,
+});
+
+console.log(report.score, report.grade, report.dnsFixes);
+```
+
+## Fixing Deliverability Beyond DNS
+
+DNS authentication is step one. If you also need transactional email infrastructure, list verification, or inbox warmup, these established tools are widely used by production teams (official links below; clearly labeled partner links may be added in future releases):
+
+- Transactional & Marketing SMTP: [Brevo](https://www.brevo.com/) · [Postmark](https://postmarkapp.com/) · [Resend](https://resend.com/)
+- Outbound Deliverability & Warmup: [Instantly](https://instantly.ai/) · [Smartlead](https://www.smartlead.ai/)
+- Email List Verification: [ZeroBounce](https://www.zerobounce.net/)
+
+## Sponsoring mail-doctor
+
+`mail-doctor` is free, open-source, and MIT-licensed. Email infrastructure providers, deliverability platforms, and security teams can sponsor ongoing RFC coverage and selector maintenance — see [SPONSORS.md](./SPONSORS.md).
+
+## Development & Tests
+
+```bash
+npm run test:unit
+npm run test:e2e
+npm test
+```
+
+## License
+
+MIT © Clyde Labs

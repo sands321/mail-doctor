@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Email Deliverability Test &amp; DNS Checker (SPF/DKIM/DMARC) | mail-doctor</title>
+  <meta name="description" content="Free 100% browser-local 12-point email deliverability test: recursive RFC 7208 SPF <=10 lookup counter, Top-25 DKIM probe, DMARC, MTA-STS, BIMI, CAA, Spamhaus-safe RBL, and Cloudflare DNS fixes." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48 32x32 16x16" />
+  <link rel="icon" type="image/png" href="/favicon-96.png" sizes="96x96" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="canonical" href="https://clydetools.com/tools/email-deliverability-test/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Email Deliverability Test &amp; 12-Point DNS Health Checker — mail-doctor" />
+  <meta property="og:description" content="Instant browser-local SPF recursive <=10 check, Top-25 DKIM discovery, DMARC, MTA-STS, Spamhaus-safe RBL, and copy-paste Cloudflare DNS fixes." />
+  <meta property="og:url" content="https://clydetools.com/tools/email-deliverability-test/" />
+  <meta property="og:image" content="https://clydetools.com/tools/email-deliverability-test/og-mail-doctor.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://clydetools.com/tools/email-deliverability-test/og-mail-doctor.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "mail-doctor Email Deliverability & DNS Health Checker",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Web, macOS, Linux, Windows",
+        "url": "https://clydetools.com/tools/email-deliverability-test/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free 12-point email deliverability diagnostic tool verifying MX, recursive RFC 7208 SPF lookup budget (<=10), Top-25 DKIM selectors, DMARC policy, MTA-STS, TLS-RPT, BIMI, CAA, and Spamhaus-safe RBL directly via browser DNS-over-HTTPS or CLI (npx mail-doctor)."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Why does RFC 7208 limit SPF records to 10 DNS lookups?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "RFC 7208 caps SPF evaluation at 10 DNS-querying mechanisms (include, a, mx, ptr, exists, redirect) to prevent DNS amplification. Exceeding 10 recursive lookups triggers an SPF PermError, causing Gmail, Outlook, and Yahoo to reject or spam-folder messages."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do some blacklist checkers falsely flag clean domains on Spamhaus?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When queried through public DNS resolvers like 1.1.1.1 or 8.8.8.8, Spamhaus ZEN returns 127.255.255.252, .254, or .255 to signal resolver refusal rather than an IP blacklist. mail-doctor detects 127.255.255.* codes and marks them skipped with zero penalty."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does mail-doctor send my domain or DNS results to a backend server?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The web checker queries public DNS-over-HTTPS directly from your browser with credentials omitted, and the open-source CLI (npx mail-doctor) runs 100% locally via native Node.js DNS with zero API keys or telemetry."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-mark" aria-hidden="true">Rx</span>
+        <div>
+          <p class="brand-title">mail-doctor</p>
+          <p class="brand-sub">12-Point Email Deliverability &amp; DNS Lab</p>
+        </div>
+      </div>
+      <nav class="top-links" aria-label="Primary">
+        <a href="https://github.com/sands321/mail-doctor" target="_blank" rel="noopener noreferrer" class="nav-pill">GitHub (MIT)</a>
+        <a href="#cli-section" class="nav-pill nav-pill-accent">npx mail-doctor</a>
+      </nav>
+    </header>
+
+    <main class="main-wrap">
+      <section class="hero-card">
+        <div class="hero-copy">
+          <p class="eyebrow">100% BROWSER-LOCAL DNS-OVER-HTTPS · ZERO API KEYS · ZERO TELEMETRY</p>
+          <h1>Diagnose why emails hit spam in 5 seconds.</h1>
+          <p class="lead">
+            Audit MX hygiene, recursive RFC 7208 SPF (<code>&lt;=10</code> lookup limit), Top-25 DKIM selectors, DMARC enforcement, MTA-STS, TLS-RPT, BIMI, CAA, and Spamhaus-safe IP reputation — then copy ready-to-paste Cloudflare DNS fixes.
+          </p>
+        </div>
+
+        <form id="auditForm" class="audit-form" novalidate>
+          <div class="input-row">
+            <div class="field-wrap field-domain">
+              <label for="domainInput" class="sr-only">Domain or email address</label>
+              <input
+                id="domainInput"
+                name="domain"
+                type="text"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="Domain or email (e.g. stripe.com)"
+              />
+            </div>
+            <div class="field-wrap field-selector">
+              <label for="selectorInput" class="sr-only">Optional custom DKIM selectors</label>
+              <input
+                id="selectorInput"
+                name="selectors"
+                type="text"
+                autocomplete="off"
+                autocapitalize="none"
+                spellcheck="false"
+                placeholder="Extra DKIM selectors (optional)"
+              />
+            </div>
+            <button id="runAuditBtn" type="submit" class="btn-primary">Run 12-Point Audit</button>
+          </div>
+
+          <div class="form-meta-row">
+            <label class="toggle-label">
+              <input id="rblToggle" type="checkbox" checked />
+              <span>Check Spamhaus ZEN RBL (auto-skips <code>127.255.255.*</code> resolver blocks)</span>
+            </label>
+            <div class="preset-group" role="group" aria-label="Offline demo presets">
+              <span class="preset-caption">Offline demos:</span>
+              <button type="button" class="preset-btn" data-preset="healthy">Healthy A+ SaaS</button>
+              <button type="button" class="preset-btn" data-preset="broken">SPF &gt;10 + Missing DMARC</button>
+              <button type="button" class="preset-btn" data-preset="listed">Spamhaus Listed + +all</button>
+            </div>
+          </div>
+
+          <p id="statusLine" class="status-line" role="status" aria-live="polite">
+            Ready. Enter any domain to query live public DoH, or click an offline demo preset above.
+          </p>
+        </form>
+      </section>
+
+      <section id="reportSection" class="report-section" aria-live="polite">
+        <div class="summary-sheet">
+          <div class="score-block">
+            <div id="gradeStamp" class="grade-stamp grade-a" aria-label="Deliverability grade">A+</div>
+            <div class="score-meta">
+              <p class="score-number"><span id="scoreValue">100</span><span class="score-denom">/100</span></p>
+              <p id="domainHeading" class="domain-heading">clean-saas.example</p>
+              <p id="providerHeading" class="provider-heading">Provider: Google Workspace · Offline Demo Preset</p>
+            </div>
+          </div>
+
+          <div class="summary-right">
+            <div id="counterStrip" class="counter-strip"></div>
+            <div class="summary-actions">
+              <button id="copyCliBtn" type="button" class="btn-secondary">Copy CLI Command</button>
+              <button id="copyJsonBtn" type="button" class="btn-secondary">Copy JSON</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h2>12-Point Diagnostic Breakdown</h2>
+          <p id="dkimMeta" class="section-note">Probed 25 common DKIM selectors</p>
+        </div>
+        <div id="checksGrid" class="checks-grid"></div>
+
+        <div class="fixes-panel">
+          <div class="section-head">
+            <div>
+              <h2>Copy-Paste Cloudflare &amp; Generic DNS Fixes</h2>
+              <p id="fixesSubtitle" class="section-note">Tailored to your detected mail provider</p>
+            </div>
+            <button id="copyAllFixesBtn" type="button" class="btn-secondary">Copy All (BIND Format)</button>
+          </div>
+          <div id="fixesList" class="fixes-list"></div>
+        </div>
+      </section>
+
+      <section id="cli-section" class="cli-card">
+        <div class="section-head">
+          <div>
+            <h2>Run in Terminal &amp; CI/CD (Zero Dependencies)</h2>
+            <p class="section-note">Audit domains locally or fail GitHub Actions if SPF exceeds 10 lookups or DMARC breaks.</p>
+          </div>
+          <button id="copyTerminalSnippetBtn" type="button" class="btn-secondary">Copy Command</button>
+        </div>
+        <pre id="cliSnippet" class="code-block">npx mail-doctor clean-saas.example --strict</pre>
+        <div class="cli-badges">
+          <span class="mini-tag">Node.js &gt;= 18.17</span>
+          <span class="mini-tag">0 Runtime Dependencies</span>
+          <span class="mini-tag">RFC 7208 Recursive Counter</span>
+          <span class="mini-tag">MIT Open Source</span>
+        </div>
+      </section>
+
+      <section class="stack-card">
+        <div class="section-head">
+          <div>
+            <h2>Next Steps Beyond DNS</h2>
+            <p class="section-note">Official vendor links for SMTP infrastructure, warmup, and list hygiene (zero tracking parameters).</p>
+          </div>
+        </div>
+        <div class="stack-grid">
+          <article class="stack-item">
+            <p class="stack-cat">Transactional &amp; Bulk SMTP</p>
+            <h3>Dedicated Sending Infrastructure</h3>
+            <p class="stack-desc">Isolate marketing broadcasts from password resets using dedicated sending subdomains and 2048-bit DKIM keys.</p>
+            <div class="stack-links">
+              <a href="https://www.brevo.com/" target="_blank" rel="noopener noreferrer">Brevo</a>
+              <a href="https://postmarkapp.com/" target="_blank" rel="noopener noreferrer">Postmark</a>
+              <a href="https://resend.com/" target="_blank" rel="noopener noreferrer">Resend</a>
+            </div>
+          </article>
+          <article class="stack-item">
+            <p class="stack-cat">Outbound &amp; Inbox Warmup</p>
+            <h3>Domain Reputation &amp; Ramp-Up</h3>
+            <p class="stack-desc">Gradually warm newly registered outbound domains before scaling cold outreach volume.</p>
+            <div class="stack-links">
+              <a href="https://instantly.ai/" target="_blank" rel="noopener noreferrer">Instantly</a>
+              <a href="https://www.smartlead.ai/" target="_blank" rel="noopener noreferrer">Smartlead</a>
+            </div>
+          </article>
+          <article class="stack-item">
+            <p class="stack-cat">Bounce Protection</p>
+            <h3>Email List Verification</h3>
+            <p class="stack-desc">Scrub invalid catch-alls and spam traps before sending to keep hard bounce rates below 1%.</p>
+            <div class="stack-links">
+              <a href="https://www.zerobounce.net/" target="_blank" rel="noopener noreferrer">ZeroBounce</a>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>mail-doctor · MIT Open Source by Clyde Labs · Pure client-side DNS-over-HTTPS (Cloudflare / Google DoH fallback)</p>
+      <p>
+        <a href="/">Clyde Labs Home</a> ·
+        <a href="/tools/web-scraping-api/">Web Scraping API Calc</a> ·
+        <a href="https://github.com/sands321/mail-doctor" target="_blank" rel="noopener noreferrer">Source Code</a> ·
+        <a href="https://github.com/sands321/mail-doctor/blob/main/SPONSORS.md" target="_blank" rel="noopener noreferrer">Sponsor tiers</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
