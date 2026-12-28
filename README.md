@@ -69,11 +69,13 @@ console.log(report.score, report.grade, report.dnsFixes);
 
 ## Fixing Deliverability Beyond DNS
 
-DNS authentication is step one. If you also need transactional email infrastructure, list verification, or inbox warmup, these established tools are widely used by production teams (official links below; clearly labeled partner links may be added in future releases):
+DNS authentication is step one. If you also need transactional email infrastructure, list verification, or inbox warmup, these established tools are widely used by production teams.
+
+> FTC Affiliate Disclosure: Links explicitly marked `(Partner Link)` below (`ZeroBounce`) are affiliate links that help fund ongoing maintenance of this MIT open-source tool at zero extra cost to you. All other links point to standard vendor pages; DNS diagnostics and recommendations remain strictly independent.
 
 - Transactional & Marketing SMTP: [Brevo](https://www.brevo.com/) · [Postmark](https://postmarkapp.com/) · [Resend](https://resend.com/)
 - Outbound Deliverability & Warmup: [Instantly](https://instantly.ai/) · [Smartlead](https://www.smartlead.ai/)
-- Email List Verification: [ZeroBounce](https://www.zerobounce.net/)
+- Email List Verification: [ZeroBounce (Partner Link)](https://www.zerobounce.net/members/signin/register?ref_code=aff-a5de8cebab454770)
 
 ## Sponsoring mail-doctor
 
