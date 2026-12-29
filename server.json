@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sands321/mail-doctor",
+  "title": "mail-doctor",
+  "description": "Zero-dependency 12-point email deliverability & DNS diagnostic MCP server with copy-paste fixes.",
+  "version": "0.2.0",
+  "repository": {
+    "url": "https://github.com/sands321/mail-doctor",
+    "source": "github"
+  },
+  "websiteUrl": "https://clydetools.com/tools/email-deliverability-test/",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "mail-doctor",
+      "version": "0.2.0",
+      "runtimeHint": "npx",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "--mcp",
+          "description": "Start mail-doctor in stdio MCP server mode"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

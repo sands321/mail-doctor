@@ -1,6 +1,6 @@
 # mail-doctor
 
-Zero-dependency 12-point email deliverability & DNS health diagnostic CLI (MX, recursive RFC 7208 SPF `<=10` lookup counter, Top-25 concurrent DKIM probe, DMARC, MTA-STS, TLS-RPT, BIMI, CAA, Spamhaus-safe RBL) with copy-paste Cloudflare DNS fixes.
+Zero-dependency 12-point email deliverability & DNS health diagnostic CLI and stdio MCP server (MX, recursive RFC 7208 SPF `<=10` lookup counter, Top-25 concurrent DKIM probe, DMARC, MTA-STS, TLS-RPT, BIMI, CAA, Spamhaus-safe RBL) with copy-paste Cloudflare DNS fixes.
 
 No API keys. No accounts. No telemetry. Pure local DNS queries directly from your machine.
 
@@ -30,7 +30,29 @@ npx mail-doctor stripe.com --doh
 
 # Skip Spamhaus ZEN IP check
 npx mail-doctor example.com --no-rbl
+
+# Start zero-key stdio MCP server (Cursor / Claude Code / Antigravity)
+npx mail-doctor --mcp
 ```
+
+## MCP Server Setup (Cursor / Claude Code / Antigravity)
+
+Add `mail-doctor` to your `mcp_config.json`, `.mcp.json`, or `~/.cursor/mcp.json` (zero API keys required):
+
+```json
+{
+  "mcpServers": {
+    "mail-doctor": {
+      "command": "npx",
+      "args": ["-y", "mail-doctor", "--mcp"]
+    }
+  }
+}
+```
+
+Exposed MCP tools:
+- `check_email_deliverability`: Runs the full 12-point DNS & email deliverability audit for any public domain (optional `selector`, `doh=true`, `checkRbl=true`) and returns score, grade, per-check breakdown, and copy-paste Cloudflare DNS fixes.
+- `get_dns_fix_records`: Audits missing/weak SPF, DKIM, DMARC, MTA-STS, TLS-RPT, and CAA records (optional `dmarcPolicy`: `none` | `quarantine` | `reject`) and returns Cloudflare DNS fields plus ready-to-paste BIND zone lines.
 
 ## Why mail-doctor?
 

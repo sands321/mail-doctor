@@ -11,6 +11,7 @@ import path from 'node:path';
 import { runMailDoctor } from '../src/checks.js';
 import { createDohResolver, createNodeDnsResolver } from '../src/dns-adapter.js';
 import { formatReportText } from '../src/format.js';
+import { startMcpStdioServer } from '../src/mcp.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(path.join(__dirname, '..', 'package.json'), 'utf8'));
@@ -20,8 +21,11 @@ function printHelp() {
 
 Usage:
   npx mail-doctor <domain> [options]
+  npx mail-doctor --mcp                Run zero-key stdio MCP server for Cursor / Claude Code / Antigravity
+  npx mail-doctor mcp                  Alias for --mcp
 
 Options:
+  --mcp                Start stdio JSON-RPC 2.0 MCP server (check_email_deliverability, get_dns_fix_records)
   --selector <s1,s2>   Extra DKIM selector(s) to probe in addition to Top 25
   --doh                Use DNS-over-HTTPS (Cloudflare + Google fallback; avoids UDP truncation & Fake-IP VPNs)
   --dns <ip>           Custom DNS resolver IP (e.g. 1.1.1.1 or 8.8.8.8)
@@ -100,7 +104,13 @@ function parseArgs(argv) {
 
 async function main() {
   try {
-    const opts = parseArgs(process.argv.slice(2));
+    const rawArgs = process.argv.slice(2);
+    if (rawArgs.includes('--mcp') || rawArgs[0] === 'mcp') {
+      startMcpStdioServer();
+      return;
+    }
+
+    const opts = parseArgs(rawArgs);
     if (opts.version) {
       console.log(pkg.version);
       return;

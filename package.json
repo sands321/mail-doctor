@@ -1,7 +1,8 @@
 {
   "name": "mail-doctor",
-  "version": "0.1.0",
-  "description": "Zero-dependency 12-point email deliverability & DNS health diagnostic CLI (MX, recursive SPF <=10, Top-25 DKIM, DMARC, MTA-STS, TLS-RPT, BIMI, CAA, Spamhaus-safe RBL) with copy-paste Cloudflare DNS fixes.",
+  "version": "0.2.0",
+  "mcpName": "io.github.sands321/mail-doctor",
+  "description": "Zero-dependency 12-point email deliverability & DNS health diagnostic CLI and stdio MCP server (MX, recursive SPF <=10, Top-25 DKIM, DMARC, MTA-STS, TLS-RPT, BIMI, CAA, Spamhaus-safe RBL) with copy-paste Cloudflare DNS fixes.",
   "type": "module",
   "license": "MIT",
   "author": "Clyde Labs <chengcheu321@gmail.com>",
@@ -20,7 +21,9 @@
     "dns",
     "email",
     "cli",
-    "cold-email"
+    "cold-email",
+    "mcp",
+    "mcp-server"
   ],
   "bin": {
     "mail-doctor": "./bin/mail-doctor.js"
@@ -28,7 +31,8 @@
   "exports": {
     ".": "./src/checks.js",
     "./domain": "./src/domain.js",
-    "./dns": "./src/dns-adapter.js"
+    "./dns": "./src/dns-adapter.js",
+    "./mcp": "./src/mcp.js"
   },
   "files": [
     "bin/",
@@ -42,6 +46,7 @@
   },
   "scripts": {
     "start": "node bin/mail-doctor.js",
+    "mcp": "node bin/mail-doctor.js --mcp",
     "test:unit": "node --test tests/unit/*.test.mjs",
     "test:e2e": "node tests/e2e/web-deliverability.spec.mjs",
     "test": "npm run test:unit && npm run test:e2e"

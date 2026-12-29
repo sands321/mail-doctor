@@ -217,11 +217,12 @@ test('SPF redirect= inherits terminal policy and counts lookup; --no-rbl skips R
 
 test('CLI supports --help, --version, and exits 2 on invalid domain', async () => {
   const helpRes = await execFileAsync(process.execPath, [BIN_PATH, '--help']);
-  assert.match(helpRes.stdout, /mail-doctor v0\.1\.0/);
+  assert.match(helpRes.stdout, /mail-doctor v0\.2\.0/);
+  assert.match(helpRes.stdout, /--mcp/);
   assert.match(helpRes.stdout, /--selector/);
 
   const verRes = await execFileAsync(process.execPath, [BIN_PATH, '--version']);
-  assert.equal(verRes.stdout.trim(), '0.1.0');
+  assert.equal(verRes.stdout.trim(), '0.2.0');
 
   await assert.rejects(
     () => execFileAsync(process.execPath, [BIN_PATH, '127.0.0.1']),
