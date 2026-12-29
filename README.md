@@ -7,6 +7,8 @@ No API keys. No accounts. No telemetry. Pure local DNS queries directly from you
 - Interactive Web Checker (100% browser-local via DNS-over-HTTPS): [clydetools.com/tools/email-deliverability-test/](https://clydetools.com/tools/email-deliverability-test/)
 - License: MIT
 
+![mail-doctor CLI preview — 12-point email deliverability and DNS health report](./docs/preview.png)
+
 ## Quick Start
 
 ```bash
