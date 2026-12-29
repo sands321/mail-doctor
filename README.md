@@ -12,21 +12,17 @@ No API keys. No accounts. No telemetry. Pure local DNS queries directly from you
 ## Quick Start
 
 ```bash
-# Run immediately directly from GitHub (no global install or npm registry needed)
-npx github:sands321/mail-doctor stripe.com --doh
-
-# Or once published on npm:
-# Diagnose any domain (or paste an email address / URL)
+# Diagnose any domain directly via npm (or paste an email address / URL)
 npx mail-doctor stripe.com
+
+# Use DNS-over-HTTPS (avoids UDP truncation on large TXT zones & Fake-IP VPN resolvers)
+npx mail-doctor stripe.com --doh
 
 # Probe custom DKIM selectors on top of the built-in Top 25
 npx mail-doctor example.com --selector s2026,transactional
 
 # JSON output + CI gate (exit 1 on any failing check)
 npx mail-doctor example.com --json --strict
-
-# Use DNS-over-HTTPS (avoids UDP truncation on large TXT zones & Fake-IP VPN resolvers)
-npx mail-doctor stripe.com --doh
 
 # Skip Spamhaus ZEN IP check
 npx mail-doctor example.com --no-rbl
@@ -78,6 +74,23 @@ Exposed MCP tools:
 | 11 | `CAA Certificate Policy` | 4 | Domain CAA authorization records |
 | 12 | `Spamhaus ZEN RBL (Resolver-Safe)` | 8 | Checks public MX IPv4s while safely skipping `127.255.255.*` block codes |
 
+## Fixing Deliverability Beyond DNS
+
+Passing all 12 DNS checks is step one. If emails still bounce, hit spam traps, or need reliable sending infrastructure and inbox warmup, these established tools address the rest of the deliverability stack:
+
+> FTC Affiliate Disclosure: Links explicitly marked `(Partner Link)` below (`ZeroBounce`) are affiliate links that help fund ongoing maintenance of this MIT open-source tool at zero extra cost to you. All other vendor links (`Brevo`, `Postmark`, `Resend`, `Instantly`, `Smartlead`) point to clean official pages. DNS diagnostics, scores, and recommendations remain strictly independent.
+
+| Category | Provider | Free Tier / Pricing | Best For | Link |
+| --- | --- | --- | --- | --- |
+| `Email List Verification` | `ZeroBounce` | `100 free email verifications/mo` | Verify bounces, spam traps & invalid addresses before sending to protect domain reputation | [zerobounce.net (Partner Link)](https://www.zerobounce.net/members/signin/register?ref_code=aff-a5de8cebab454770) |
+| `Transactional & Marketing SMTP` | `Brevo` | `300 emails/day free` | Startup transactional SMTP + marketing automation with guided SPF/DKIM setup | [brevo.com](https://www.brevo.com/) |
+| `Transactional Email` | `Postmark` | `100 emails/mo free (dev)` | Fast, isolated transactional delivery streams separated from bulk marketing mail | [postmarkapp.com](https://postmarkapp.com/) |
+| `Developer Email API` | `Resend` | `3,000 emails/mo free (100/day)` | Developer-first transactional API with React Email & guided DNS records | [resend.com](https://resend.com/) |
+| `Outbound & Warmup` | `Instantly` | `Paid plans (14-day trial)` | Automated inbox warmup & multi-sender cold outbound deliverability | [instantly.ai](https://instantly.ai/) |
+| `Outbound & Warmup` | `Smartlead` | `Paid plans (14-day trial)` | Agency multi-inbox rotation, automated warmup & unified reply management | [smartlead.ai](https://www.smartlead.ai/) |
+
+Published free tiers and trial terms are subject to change; verify current pricing directly on each provider's website.
+
 ## Programmatic Usage
 
 ```js
@@ -90,16 +103,6 @@ const report = await runMailDoctor('example.com', {
 
 console.log(report.score, report.grade, report.dnsFixes);
 ```
-
-## Fixing Deliverability Beyond DNS
-
-DNS authentication is step one. If you also need transactional email infrastructure, list verification, or inbox warmup, these established tools are widely used by production teams.
-
-> FTC Affiliate Disclosure: Links explicitly marked `(Partner Link)` below (`ZeroBounce`) are affiliate links that help fund ongoing maintenance of this MIT open-source tool at zero extra cost to you. All other links point to standard vendor pages; DNS diagnostics and recommendations remain strictly independent.
-
-- Transactional & Marketing SMTP: [Brevo](https://www.brevo.com/) · [Postmark](https://postmarkapp.com/) · [Resend](https://resend.com/)
-- Outbound Deliverability & Warmup: [Instantly](https://instantly.ai/) · [Smartlead](https://www.smartlead.ai/)
-- Email List Verification: [ZeroBounce (Partner Link)](https://www.zerobounce.net/members/signin/register?ref_code=aff-a5de8cebab454770)
 
 ## Sponsoring mail-doctor
 
