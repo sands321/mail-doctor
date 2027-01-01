@@ -5,6 +5,7 @@ Zero-dependency 12-point email deliverability & DNS health diagnostic CLI and st
 No API keys. No accounts. No telemetry. Pure local DNS queries directly from your machine.
 
 - Interactive Web Checker (100% browser-local via DNS-over-HTTPS): [clydetools.com/tools/email-deliverability-test/](https://clydetools.com/tools/email-deliverability-test/)
+- Companion Local B2B List Pre-Cleaner (`$0`, `0` port-25 SMTP): [lead-scrub](https://github.com/sands321/lead-scrub) (`npx lead-scrub` to strip bad syntax, typos, duplicates, disposable domains, role mailboxes & dead MX locally before paid verification)
 - License: MIT
 
 ![mail-doctor CLI preview — 12-point email deliverability and DNS health report](./docs/preview.png)
@@ -76,7 +77,7 @@ Exposed MCP tools:
 
 ## Fixing Deliverability Beyond DNS
 
-Passing all 12 DNS checks is step one. If emails still bounce, hit spam traps, or need reliable sending infrastructure and inbox warmup, these established tools address the rest of the deliverability stack:
+Passing all 12 DNS checks is step one. Before spending per-email cloud credits, you can pre-clean recipient CSV/JSON lists locally at `$0` (`0` port-25 SMTP) with our companion tool [lead-scrub](https://github.com/sands321/lead-scrub) (`npx lead-scrub leads.csv --doh`). If emails still bounce, hit spam traps, or need reliable sending infrastructure and inbox warmup, these established tools address the rest of the deliverability stack:
 
 > FTC Affiliate Disclosure: Links explicitly marked `(Partner Link)` below (`ZeroBounce`) are affiliate links that help fund ongoing maintenance of this MIT open-source tool at zero extra cost to you. All other vendor links (`Brevo`, `Postmark`, `Resend`, `Instantly`, `Smartlead`) point to clean official pages. DNS diagnostics, scores, and recommendations remain strictly independent.
 
